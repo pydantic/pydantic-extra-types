@@ -14,6 +14,8 @@ from pydantic_extra_types.color import Color
         ('aliceblue', (240, 248, 255)),
         ('Antiquewhite', (250, 235, 215)),
         ('RebeccaPurple', (102, 51, 153)),
+        ('BLACK', (0, 0, 0)),
+        ('\u2003BlAcK\u00a0', (0, 0, 0)),
         ('transparent', (0, 0, 0, 0)),
         (' aliceblue', (240, 248, 255)),
         ('Antiquewhite ', (250, 235, 215)),
@@ -117,6 +119,11 @@ def test_hsl_olive():
         # named colors
         'nosuchname',
         'chucknorris',
+        'blac\u212a',
+        'dar\u212ablue',
+        '\u212ahaki',
+        'hotpin\u212a',
+        '\u2003blac\u212a\u00a0',
         # hex
         '#0000000',
         'x000',
