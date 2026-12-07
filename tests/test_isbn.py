@@ -16,7 +16,7 @@ isbn_length_test_cases = [
     ('9788537809662', '9788537809662', True),  # ISBN-13 as input
     ('080442957X', '9780804429573', True),  # ISBN-10 ending in "X" as input
     ('9788584390670', '9788584390670', True),  # ISBN-13 Starting with 978
-    ('9790306406156', '9790306406156', True),  # ISBN-13 starting with 979
+    ('9798306406152', '9798306406152', True),  # ISBN-13 starting with 979
     ('978-3-16-148410-0', '9783161484100', True),  # ISBN-13 with hyphens
     ('978 3 16 148410 0', '9783161484100', True),  # ISBN-13 with spaces
     ('0-306-40615-2', '9780306406157', True),  # ISBN-10 with hyphens
@@ -73,7 +73,7 @@ isbn13_digits_test_cases = [
     ('9788537809662', '9788537809662', True),  # ISBN-13 as input
     ('9780306406157', '9780306406157', True),  # ISBN-13 as input
     ('9788584390670', '9788584390670', True),  # ISBN-13 Starting with 978
-    ('9790306406156', '9790306406156', True),  # ISBN-13 starting with 979
+    ('9798306406152', '9798306406152', True),  # ISBN-13 starting with 979
     # Invalid ISBNs
     ('@788537809662', None, False),  # Non Integer in [0] position
     ('9@88537809662', None, False),  # Non Integer in [1] position
@@ -104,11 +104,13 @@ isbn13_early_digits_test_cases = [
     # Valid ISBNs
     ('9780306406157', '9780306406157', True),  # ISBN-13 as input
     ('9788584390670', '9788584390670', True),  # ISBN-13 Starting with 978
-    ('9790306406156', '9790306406156', True),  # ISBN-13 starting with 979
+    ('9798306406152', '9798306406152', True),  # ISBN-13 starting with 979
     # Invalid ISBNs
     ('1788584390670', None, False),  # Does not start with 978 or 979
     ('9288584390670', None, False),  # Does not start with 978 or 979
     ('9738584390670', None, False),  # Does not start with 978 or 979
+    ('9790060115615', None, False),  # 979-0 is reserved for ISMN, not ISBN
+    ('979-0-060-11561-5', None, False),  # ISMN written with hyphens
 ]
 
 
@@ -127,7 +129,7 @@ isbn_last_digit_test_cases = [
     ('9788537809662', '9788537809662', True),  # ISBN-13 as input
     ('080442957X', '9780804429573', True),  # ISBN-10 ending in "X" as input
     ('9788584390670', '9788584390670', True),  # ISBN-13 Starting with 978
-    ('9790306406156', '9790306406156', True),  # ISBN-13 starting with 979
+    ('9798306406152', '9798306406152', True),  # ISBN-13 starting with 979
     ('8306018060', '9788306018066', True),  # ISBN-10 as input
     ('0-8044-2957-x', '9780804429573', True),  # ISBN-10 with hyphens, ending in lowercase "x"
     # Invalid ISBNs
@@ -136,7 +138,7 @@ isbn_last_digit_test_cases = [
     ('080442953X', None, False),  # ISBN-10 ending in "X" as input with wrong last digit
     ('080442953x', None, False),  # ISBN-10 ending in lowercase "x" as input with wrong last digit
     ('9788584390671', None, False),  # ISBN-13 Starting with 978 with wrong last digit
-    ('9790306406155', None, False),  # ISBN-13 starting with 979 with wrong last digit
+    ('9798306406151', None, False),  # ISBN-13 starting with 979 with wrong last digit
 ]
 
 
@@ -154,7 +156,7 @@ isbn_conversion_test_cases = [
     ('8537809667', '9788537809662'),
     ('080442957X', '9780804429573'),
     ('9788584390670', '9788584390670'),
-    ('9790306406156', '9790306406156'),
+    ('9798306406152', '9798306406152'),
 ]
 
 
