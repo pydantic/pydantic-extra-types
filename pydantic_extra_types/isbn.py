@@ -135,6 +135,12 @@ class ISBN(str):
                 raise PydanticCustomError(
                     'isbn_invalid_early_characters', 'The first 3 digits of ISBN-13 must be 978 or 979'
                 )
+            # The 979-0 range is reserved for the International Standard Music Number (ISMN)
+            # and is not assigned to ISBNs.
+            if value.startswith('9790'):
+                raise PydanticCustomError(
+                    'isbn_invalid_early_characters', 'ISBN-13 cannot start with 979-0, which is reserved for ISMN'
+                )
             if isbn13_digit_calc(value) != value[-1]:
                 raise PydanticCustomError('isbn_invalid_digit_check_isbn13', 'Provided digit is invalid for given ISBN')
 
