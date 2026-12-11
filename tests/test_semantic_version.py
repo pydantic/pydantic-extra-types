@@ -55,7 +55,9 @@ def application_object_fixture():
 def test_valid_semantic_version(SemanticVersionObject, constructor, version):
     application = SemanticVersionObject(version=constructor(version))
     assert application.version
-    assert application.model_dump() == {'version': version}
+    expected = SemanticVersion.parse(version) if constructor is str else constructor(version)
+    assert application.model_dump() == {'version': expected}
+    assert application.model_dump(mode='json') == {'version': version}
 
 
 @pytest.mark.parametrize(
