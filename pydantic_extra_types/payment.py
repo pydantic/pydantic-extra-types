@@ -150,8 +150,11 @@ class PaymentCardNumber(str):
         Returns:
             A tuple of (brand, required_length)
         """
-        # VISA
+        # VISA (check 4-digit prefixes like Dankort 4571 before generic '4')
         if card_number[0] == '4':
+            brand = _FOUR_DIGIT_PREFIX_16_DIGIT_BRANDS.get(card_number[:4])
+            if brand is not None:
+                return brand, [16]
             return PaymentCardBrand.visa, [13, 16, 19]
 
         # Mastercard

@@ -21,6 +21,9 @@ VALID_VERVE_16 = '5061000000000001'
 VALID_VERVE_18 = '506100000000000001'
 VALID_VERVE_19 = '5061000000000000001'
 VALID_DANKORT = '5019000000000000'
+VALID_DANKORT_4571 = '4571000000000001'
+LEN_INVALID_DANKORT_4571_13 = '4571000000006'
+LEN_INVALID_DANKORT_4571_19 = '4571000000000000006'
 VALID_UNIONPAY_16 = '6200000000000001'
 VALID_UNIONPAY_19 = '8100000000000000001'
 VALID_JCB_16 = '3528000000000001'
@@ -121,6 +124,9 @@ def test_validate_luhn_check_digit(card_number: str, valid: bool):
         (VALID_VERVE_18, PaymentCardBrand.verve, True),
         (VALID_VERVE_19, PaymentCardBrand.verve, True),
         (VALID_DANKORT, PaymentCardBrand.dankort, True),
+        (VALID_DANKORT_4571, PaymentCardBrand.dankort, True),
+        (LEN_INVALID_DANKORT_4571_13, PaymentCardBrand.dankort, False),
+        (LEN_INVALID_DANKORT_4571_19, PaymentCardBrand.dankort, False),
         (VALID_UNIONPAY_16, PaymentCardBrand.unionpay, True),
         (VALID_UNIONPAY_19, PaymentCardBrand.unionpay, True),
         (VALID_JCB_16, PaymentCardBrand.jcb, True),
@@ -160,6 +166,7 @@ def test_length_for_brand(card_number: str, brand: PaymentCardBrand, valid: bool
         (VALID_DISCOVER, PaymentCardBrand.discover),
         (VALID_VERVE_16, PaymentCardBrand.verve),
         (VALID_DANKORT, PaymentCardBrand.dankort),
+        (VALID_DANKORT_4571, PaymentCardBrand.dankort),
         (VALID_UNIONPAY_16, PaymentCardBrand.unionpay),
         (VALID_JCB_16, PaymentCardBrand.jcb),
         (VALID_OTHER, PaymentCardBrand.other),
@@ -182,6 +189,18 @@ def test_valid(PaymentCard):
     card = PaymentCard(card_number=VALID_VISA_16)
     assert str(card.card_number) == VALID_VISA_16
     assert card.card_number.masked == '405000******0001'
+
+
+@pytest.mark.parametrize('number', [VALID_DANKORT_4571, '4571990000000003'])
+def test_dankort_4571_brand(number: str, PaymentCard):
+    card = PaymentCard(card_number=number)
+    assert card.card_number.brand == PaymentCardBrand.dankort
+
+
+@pytest.mark.parametrize('number', [LEN_INVALID_DANKORT_4571_13, LEN_INVALID_DANKORT_4571_19])
+def test_dankort_4571_invalid_lengths(number: str, PaymentCard):
+    with pytest.raises(ValidationError, match='Length for a Dankort card must be 16'):
+        PaymentCard(card_number=number)
 
 
 @pytest.mark.parametrize(
