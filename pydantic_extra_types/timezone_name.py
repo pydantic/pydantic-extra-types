@@ -156,35 +156,33 @@ class TimeZoneName(str):
     ### Normal usage:
 
     ```python
-    from pydantic_extra_types.timezone_name import TimeZoneName
     from pydantic import BaseModel
+    from pydantic_extra_types.timezone_name import TimeZoneName
+
+
     class Location(BaseModel):
         city: str
         timezone: TimeZoneName
 
-    loc = Location(city="New York", timezone="America/New_York")
-    print(loc.timezone)
 
-    >> America/New_York
-
+    loc = Location(city='New York', timezone='America/New_York')
+    print(loc.timezone)  # America/New_York
     ```
 
     ### Non-strict mode:
 
     ```python
-
+    from pydantic import TypeAdapter
     from pydantic_extra_types.timezone_name import TimeZoneName, timezone_name_settings
+
 
     @timezone_name_settings(strict=False)
     class TZNonStrict(TimeZoneName):
         pass
 
-    tz = TZNonStrict("america/new_york")
 
-    print(tz)
-
-    >> america/new_york
-
+    tz = TypeAdapter(TZNonStrict).validate_python('america/new_york')
+    print(tz)  # America/New_York
     ```
     """
 
