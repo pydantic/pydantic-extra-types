@@ -1,8 +1,9 @@
 import os
 import pathlib
+from unittest.mock import patch
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from pydantic_extra_types.path import (
     ExistingPath,
@@ -137,3 +138,14 @@ def test_existing_path(request: pytest.FixtureRequest, pass_fixture: str, expect
 def test_resolved_existing_path(request: pytest.FixtureRequest, pass_fixture: str, expect_fixture: str):
     resolved_existing = ResolvedExisting(resolved_existing=request.getfixturevalue(pass_fixture))
     assert resolved_existing.resolved_existing == request.getfixturevalue(expect_fixture)
+
+
+@pytest.mark.parametrize('path_type', [ResolvedFilePath, ResolvedDirectoryPath, ResolvedNewPath, ResolvedExistingPath])
+@pytest.mark.parametrize(('method', 'error'), [('expanduser', RuntimeError), ('resolve', OSError)])
+def test_resolution_failure_is_a_validation_error(path_type, method, error):
+    adapter = TypeAdapter(path_type)
+    with (
+        patch.object(pathlib.Path, method, side_effect=error),
+        pytest.raises(ValidationError, match='Path could not be resolved'),
+    ):
+        adapter.validate_python('~/data')
