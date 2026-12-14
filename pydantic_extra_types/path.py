@@ -11,6 +11,13 @@ from pydantic_core import core_schema
 ExistingPath = pydantic.FilePath | pydantic.DirectoryPath
 
 
+def _resolve_path(path: Path) -> Path:
+    try:
+        return path.expanduser().resolve()
+    except (RuntimeError, OSError) as exc:
+        raise ValueError('Path could not be resolved') from exc
+
+
 @dataclass
 class ResolvedPathType(PathType):
     """A custom PathType that resolves the path to its absolute form.
@@ -39,15 +46,15 @@ class ResolvedPathType(PathType):
 
     @staticmethod
     def validate_file(path: Path, _: core_schema.ValidationInfo) -> Path:
-        return PathType.validate_file(path.expanduser().resolve(), _)
+        return PathType.validate_file(_resolve_path(path), _)
 
     @staticmethod
     def validate_directory(path: Path, _: core_schema.ValidationInfo) -> Path:
-        return PathType.validate_directory(path.expanduser().resolve(), _)
+        return PathType.validate_directory(_resolve_path(path), _)
 
     @staticmethod
     def validate_new(path: Path, _: core_schema.ValidationInfo) -> Path:
-        return PathType.validate_new(path.expanduser().resolve(), _)
+        return PathType.validate_new(_resolve_path(path), _)
 
     def __hash__(self) -> int:
         return hash(type(self.path_type))
