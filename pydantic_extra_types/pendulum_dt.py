@@ -49,6 +49,27 @@ class DateTime(_DateTime, metaclass=DateTimeSettings):
 
     # > test_model(dt=DateTime(2021, 1, 1, 0, 0, 0, tzinfo=FixedTimezone(0, name="+00:00")))
     ```
+
+    If a type checker rejects a native `pendulum.DateTime` argument, use
+    `Annotated` to keep the native type for static checks while letting
+    Pydantic use the validator from this module:
+
+    ```python
+    from typing import Annotated
+
+    import pendulum
+    from pydantic.dataclasses import dataclass
+
+    from pydantic_extra_types import pendulum_dt
+
+
+    @dataclass
+    class Event:
+        start: Annotated[pendulum.DateTime, pendulum_dt.DateTime]
+
+
+    event = Event(start=pendulum.datetime(2025, 3, 20))
+    ```
     """
 
     __slots__: list[str] = []
