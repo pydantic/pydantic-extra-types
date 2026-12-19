@@ -174,7 +174,7 @@ class Color(_repr.Representation):
         else:
             return (
                 f'rgba({float_to_255(self._rgba.r)}, {float_to_255(self._rgba.g)}, {float_to_255(self._rgba.b)}, '
-                f'{round(self._alpha_float(), 2)})'
+                f'{_round_alpha(self._alpha_float())})'
             )
 
     def as_rgb_tuple(self, *, alpha: bool | None = None) -> ColorTuple:
@@ -204,7 +204,7 @@ class Color(_repr.Representation):
             return f'hsl({h * 360:0.0f}, {s:0.0%}, {li:0.0%})'
         else:
             h, s, li, a = self.as_hsl_tuple(alpha=True)  # type: ignore
-            return f'hsl({h * 360:0.0f}, {s:0.0%}, {li:0.0%}, {round(a, 2)})'
+            return f'hsl({h * 360:0.0f}, {s:0.0%}, {li:0.0%}, {_round_alpha(a)})'
 
     def as_hsl_tuple(self, *, alpha: bool | None = None) -> HslColorTuple:
         """Returns the color as an HSL or HSLA tuple.
@@ -460,6 +460,16 @@ def parse_hsl(h: str, h_units: str, sat: str, light: str, alpha: float | None = 
 
     r, g, b = hls_to_rgb(h_value, l_value, s_value)
     return RGBA(r, g, b, parse_float_alpha(alpha))
+
+
+def _round_alpha(alpha: float) -> float:
+    """Keep two decimal places when they preserve the alpha byte."""
+    rounded = round(alpha, 2)
+    byte = float_to_255(alpha)
+    if float_to_255(rounded) == byte:
+        return rounded
+    # Three decimal places distinguish all 256 byte values.
+    return round(byte / 255, 3)
 
 
 def float_to_255(c: float) -> int:
