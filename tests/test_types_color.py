@@ -204,6 +204,13 @@ def test_color_large_integer_validation(color):
     assert exc_info.value.errors()[0]['type'] == 'color_error'
 
 
+@pytest.mark.parametrize('format_color', [Color.as_rgb, Color.as_hsl])
+def test_functional_color_preserves_alpha_byte(format_color):
+    for alpha in range(256):
+        color = Color(f'#ff0000{alpha:02x}')
+        assert Color(format_color(color)).as_hex('long') == color.as_hex('long')
+
+
 def test_as_rgb():
     assert Color('bad').as_rgb() == 'rgb(187, 170, 221)'
     assert Color((1, 2, 3, 0.123456)).as_rgb() == 'rgba(1, 2, 3, 0.12)'
