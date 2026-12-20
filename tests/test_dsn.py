@@ -1,7 +1,9 @@
 """Tests for DSN types migrated from pydantic.networks."""
 
+from typing import Annotated
+
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, UrlConstraints, ValidationError
 
 from pydantic_extra_types.dsn import (
     AmqpDsn,
@@ -151,6 +153,35 @@ class MongoModel(BaseModel):
 def test_mongo_dsn_valid(dsn: str) -> None:
     m = MongoModel(db=dsn)
     assert str(m.db) == dsn
+
+
+@pytest.mark.parametrize(
+    ('dsn', 'expected'),
+    [
+        ('mongodb://localhost/mydb', 'mongodb://localhost:27017/mydb'),
+        ('mongodb+srv://cluster.example.com', 'mongodb+srv://cluster.example.com'),
+        (
+            'mongodb+srv://user:pass@cluster.example.com/mydb?retryWrites=true',
+            'mongodb+srv://user:pass@cluster.example.com/mydb?retryWrites=true',
+        ),
+    ],
+)
+def test_mongo_dsn_default_port(dsn: str, expected: str) -> None:
+    m = MongoModel(db=dsn)
+    assert str(m.db) == expected
+    assert MongoModel.model_validate_json(m.model_dump_json()) == m
+
+
+def test_mongo_dsn_extra_url_constraints() -> None:
+    adapter = TypeAdapter(Annotated[MongoDsn, UrlConstraints(max_length=40)])
+    assert str(adapter.validate_python('mongodb+srv://cluster.example.com')) == 'mongodb+srv://cluster.example.com'
+    with pytest.raises(ValidationError, match='URL should have at most 40 characters'):
+        adapter.validate_python('mongodb+srv://cluster.example.com/long-database-name')
+
+
+def test_mongo_dsn_build() -> None:
+    url = MongoDsn.build(scheme='mongodb+srv', host='cluster.example.com', path='mydb')
+    assert str(MongoModel(db=url).db) == 'mongodb+srv://cluster.example.com/mydb'
 
 
 def test_mongo_dsn_invalid_scheme() -> None:

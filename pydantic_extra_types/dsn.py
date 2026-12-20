@@ -6,9 +6,9 @@ These types provide validated connection strings for various databases and servi
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import UrlConstraints
+from pydantic import UrlConstraints, ValidatorFunctionWrapHandler, WrapValidator
 from pydantic_core import MultiHostUrl, Url
 
 __all__ = [
@@ -301,17 +301,28 @@ print(m.db)
 ```
 """
 
+
+def _validate_mongo_dsn(value: Any, handler: ValidatorFunctionWrapHandler) -> MultiHostUrl:
+    url: MultiHostUrl = handler(value)
+    if url.scheme == 'mongodb+srv':
+        # Drivers reject a port in SRV URLs, so parse the input again without the default one.
+        return MultiHostUrl(str(value))
+    return url
+
+
+# A union of two URL types would be simpler, but it has no `build()`: see pydantic/pydantic#6945.
 MongoDsn = Annotated[
     MultiHostUrl,
     UrlConstraints(
         allowed_schemes=['mongodb', 'mongodb+srv'],
         default_port=27017,
     ),
+    WrapValidator(_validate_mongo_dsn),
 ]
 """A type that will accept any MongoDB DSN.
 
 * User info not required
-* Port not required (defaults to 27017)
+* Port not required (defaults to 27017 for `mongodb`, not added for `mongodb+srv`)
 * Supports multiple hosts
 * Supported schemes: `mongodb`, `mongodb+srv`
 
