@@ -1,7 +1,9 @@
 """Tests for DSN types migrated from pydantic.networks."""
 
+from typing import Annotated
+
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, UrlConstraints, ValidationError
 
 from pydantic_extra_types.dsn import (
     AmqpDsn,
@@ -278,6 +280,40 @@ class ClickHouseModel(BaseModel):
 def test_clickhouse_dsn_valid(dsn: str) -> None:
     m = ClickHouseModel(db=dsn)
     assert str(m.db) == dsn
+
+
+@pytest.mark.parametrize(
+    ('dsn', 'expected'),
+    [
+        ('clickhouse://localhost/mydb', 'clickhouse://localhost:8123/mydb'),
+        ('clickhouse+http://localhost/mydb', 'clickhouse+http://localhost:8123/mydb'),
+        ('clickhouse+native://localhost/mydb', 'clickhouse+native://localhost/mydb'),
+        ('clickhouse+asynch://localhost/mydb', 'clickhouse+asynch://localhost/mydb'),
+        ('clickhouse+native:///mydb', 'clickhouse+native://localhost/mydb'),
+        (
+            'clickhouse+native://us%40er:p%2Fw@ch/mydb?secure=1',
+            'clickhouse+native://us%40er:p%2Fw@ch/mydb?secure=1',
+        ),
+        ('clickhouse+native://localhost:8123/mydb', 'clickhouse+native://localhost:8123/mydb'),
+    ],
+)
+def test_clickhouse_dsn_default_port(dsn: str, expected: str) -> None:
+    m = ClickHouseModel(db=dsn)
+    assert str(m.db) == expected
+    assert ClickHouseModel.model_validate(m.model_dump()) == m
+    assert ClickHouseModel.model_validate_json(m.model_dump_json()) == m
+
+
+def test_clickhouse_dsn_build() -> None:
+    url = ClickHouseDsn.build(scheme='clickhouse+native', host='localhost', path='mydb')
+    assert str(ClickHouseModel(db=url).db) == 'clickhouse+native://localhost/mydb'
+
+
+def test_clickhouse_dsn_extra_url_constraints() -> None:
+    adapter = TypeAdapter(Annotated[ClickHouseDsn, UrlConstraints(max_length=40)])
+    assert str(adapter.validate_python('clickhouse+native://localhost/db')) == 'clickhouse+native://localhost/db'
+    with pytest.raises(ValidationError, match='URL should have at most 40 characters'):
+        adapter.validate_python('clickhouse+native://localhost/long-database-name')
 
 
 # --- SnowflakeDsn ---
