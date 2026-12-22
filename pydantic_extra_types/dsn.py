@@ -6,9 +6,9 @@ These types provide validated connection strings for various databases and servi
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import UrlConstraints
+from pydantic import TypeAdapter, UrlConstraints, ValidatorFunctionWrapHandler, WrapValidator
 from pydantic_core import MultiHostUrl, Url
 
 __all__ = [
@@ -202,6 +202,18 @@ print(m.db)
 ```
 """
 
+_clickhouse_native_adapter: TypeAdapter[Url] = TypeAdapter(Annotated[Url, UrlConstraints(default_host='localhost')])
+
+
+def _validate_clickhouse_dsn(value: Any, handler: ValidatorFunctionWrapHandler) -> Url:
+    url: Url = handler(value)
+    if url.scheme in ('clickhouse+native', 'clickhouse+asynch'):
+        # These drivers use the native protocol, not HTTP, and pick port 9000 or 9440 depending on
+        # the `secure` query parameter, so parse the input again without the default HTTP port.
+        return _clickhouse_native_adapter.validate_python(str(value))
+    return url
+
+
 ClickHouseDsn = Annotated[
     Url,
     UrlConstraints(
@@ -216,11 +228,12 @@ ClickHouseDsn = Annotated[
         default_host='localhost',
         default_port=8123,
     ),
+    WrapValidator(_validate_clickhouse_dsn),
 ]
 """A type that will accept any ClickHouse DSN.
 
 * Host not required (defaults to `localhost`)
-* Default port: 8123
+* Default port: 8123, not added for `clickhouse+native` and `clickhouse+asynch`
 * Supported schemes: `clickhouse`, `clickhouses`, `clickhouse+native`, `clickhouse+asynch`,
   `clickhouse+http`, `clickhousedb`
 
