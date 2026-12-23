@@ -125,6 +125,7 @@ def test_hsl_olive():
         (128, 128, 128, 0.5, 128),
         (0, 0, 'x'),
         (0, 0, 0, 1.5),
+        (0, 0, 0, 1.0000000001),
         (0, 0, 0, 'x'),
         # Alpha types float() cannot take at all: a ValidationError, not a raw TypeError
         (0, 0, 0, []),
@@ -142,6 +143,7 @@ def test_hsl_olive():
         'rgb(72 122 18, 0.3)',
         'rgba(0, 0, 11205, 0.1)',
         'rgba(0, 0, 128, 11.5)',
+        'rgba(0, 0, 128, 1.0000000001)',
         'rgba(0, 0, 128 / 11.5)',
         'rgba(0, 0, 128, 101%)',
         'rgb(0 0 0 / 150%)',
