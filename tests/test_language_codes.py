@@ -92,10 +92,10 @@ def test_iso3_language_fail():
         match=re.escape(
             '1 validation error for ISO3CheckingModel\nlang\n  '
             'Invalid ISO 639-3 language code. '
-            "See https://en.wikipedia.org/wiki/ISO_639-3 [type=ISO649_3, input_value='LOL', input_type=str]"
+            "See https://en.wikipedia.org/wiki/ISO_639-3 [type=ISO649_3, input_value='XXX', input_type=str]"
         ),
     ):
-        ISO3CheckingModel(lang='LOL')
+        ISO3CheckingModel(lang='XXX')
 
 
 def test_iso5_language_fail():
@@ -104,10 +104,10 @@ def test_iso5_language_fail():
         match=re.escape(
             '1 validation error for ISO5CheckingModel\nlang\n  '
             'Invalid ISO 639-5 language code. '
-            "See https://en.wikipedia.org/wiki/ISO_639-5 [type=ISO649_5, input_value='LOL', input_type=str]"
+            "See https://en.wikipedia.org/wiki/ISO_639-5 [type=ISO649_5, input_value='XXX', input_type=str]"
         ),
     ):
-        ISO5CheckingModel(lang='LOL')
+        ISO5CheckingModel(lang='XXX')
 
 
 @pytest.mark.parametrize(
@@ -124,3 +124,34 @@ def test_surrounding_whitespace_is_ignored(language_type, value: str, expected: 
         audio_lang: language_type
 
     assert Movie(audio_lang=value).audio_lang == expected
+
+
+@pytest.mark.parametrize(
+    'language_type, value, expected',
+    [
+        (language_code.ISO639_3, 'ENG', 'eng'),
+        (language_code.ISO639_3, 'Eng', 'eng'),
+        (language_code.ISO639_5, 'BER', 'ber'),
+        (language_code.ISO639_5, ' Gem ', 'gem'),
+    ],
+)
+def test_letter_case_is_normalised(language_type, value: str, expected: str):
+    class Movie(BaseModel):
+        audio_lang: language_type
+
+    assert Movie(audio_lang=value).audio_lang == expected
+
+
+@pytest.mark.parametrize(
+    'language_type, value',
+    [
+        (language_code.ISO639_3, '\u212aor'),  # Kelvin sign, lowercases to 'kor'
+        (language_code.ISO639_5, '\u212aar'),  # Kelvin sign, lowercases to 'kar'
+    ],
+)
+def test_non_ascii_case_equivalent_is_rejected(language_type, value: str):
+    class Movie(BaseModel):
+        audio_lang: language_type
+
+    with pytest.raises(ValidationError):
+        Movie(audio_lang=value)

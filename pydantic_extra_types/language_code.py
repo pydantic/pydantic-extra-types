@@ -253,6 +253,8 @@ class ISO639_3(str):
         Raises:
             PydanticCustomError: If the ISO 639-3 language code is not valid.
         """
+        # Lowercase ASCII only, so a character such as the Kelvin sign is not read as 'k'.
+        __input_value = __input_value.lower() if __input_value.isascii() else __input_value
         if __input_value not in cls.allowed_values:
             raise PydanticCustomError(
                 'ISO649_3', 'Invalid ISO 639-3 language code. See https://en.wikipedia.org/wiki/ISO_639-3'
@@ -345,6 +347,8 @@ class ISO639_5(str):
         Raises:
             PydanticCustomError: If the ISO 639-5 language code is not valid.
         """
+        # Lowercase ASCII only, so a character such as the Kelvin sign is not read as 'k'.
+        __input_value = __input_value.lower() if __input_value.isascii() else __input_value
         if __input_value not in cls.allowed_values:
             raise PydanticCustomError(
                 'ISO649_5', 'Invalid ISO 639-5 language code. See https://en.wikipedia.org/wiki/ISO_639-5'
