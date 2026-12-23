@@ -423,15 +423,12 @@ def parse_float_alpha(value: None | str | float) -> float | None:
             'value is not a valid color: alpha values must be a valid float',
         ) from e
 
-    if math.isclose(alpha, 1):
-        return None
-    elif 0 <= alpha <= 1:
-        return alpha
-    else:
+    if not 0 <= alpha <= 1:
         raise PydanticCustomError(
             'color_error',
             'value is not a valid color: alpha values must be in the range 0 to 1',
         )
+    return None if math.isclose(alpha, 1) else alpha
 
 
 def parse_hsl(h: str, h_units: str, sat: str, light: str, alpha: float | None = None) -> RGBA:
