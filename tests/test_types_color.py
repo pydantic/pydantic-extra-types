@@ -151,6 +151,8 @@ def test_hsl_olive():
         'rgb(100 %, 0%, 0%)',
         # hsl/hsla strings
         'hsl(180, 101%, 50%)',
+        pytest.param(f'hsl({10**310}, 100%, 50%)', id='overflowing-hue'),
+        pytest.param(f'hsla(-{10**310}turn 100% 50% / 0.5)', id='negative-overflowing-hue'),
         'hsl(72 122 18 / 0.3)',
         'hsl(630 60% 70%, 0.3)',
         'hsla(72 122 18 / 0.3)',
