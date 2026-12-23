@@ -450,6 +450,8 @@ def parse_hsl(h: str, h_units: str, sat: str, light: str, alpha: float | None = 
     s_value, l_value = parse_color_value(sat, 100), parse_color_value(light, 100)
 
     h_value = float(h)
+    if not math.isfinite(h_value):
+        raise PydanticCustomError('color_error', 'value is not a valid color: hue must be finite')
     if h_units in {None, 'deg'}:
         h_value = h_value % 360 / 360
     elif h_units == 'rad':
