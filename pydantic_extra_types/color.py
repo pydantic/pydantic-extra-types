@@ -137,17 +137,14 @@ class Color(_repr.Representation):
         Raises:
             ValueError: When no named color is found and fallback is `False`.
         """
-        if self._rgba.alpha is not None:
-            return self.as_hex()
-        rgb = cast('tuple[int, int, int]', self.as_rgb_tuple())
+        if self._rgba.alpha is None:
+            rgb = cast('tuple[int, int, int]', self.as_rgb_tuple())
+            if rgb in COLORS_BY_VALUE:
+                return COLORS_BY_VALUE[rgb]
 
-        if rgb in COLORS_BY_VALUE:
-            return COLORS_BY_VALUE[rgb]
-        else:
-            if fallback:
-                return self.as_hex()
-            else:
-                raise ValueError('no named color found, use fallback=True, as_hex() or as_rgb()')
+        if fallback:
+            return self.as_hex()
+        raise ValueError('no named color found, use fallback=True, as_hex() or as_rgb()')
 
     def as_hex(self, format: Literal['short', 'long'] = 'short') -> str:
         """Returns the hexadecimal representation of the color.

@@ -277,6 +277,14 @@ def test_as_named():
     assert Color((1, 2, 3, 0.1)).as_named(fallback=True) == '#0102031a'
 
 
+def test_as_named_translucent_color_requires_fallback():
+    color = Color('#ff000080')
+    with pytest.raises(ValueError, match='no named color found'):
+        color.as_named()
+    assert color.as_named(fallback=True) == '#ff000080'
+    assert str(color) == '#ff000080'
+
+
 def test_str_repr():
     assert str(Color('red')) == 'red'
     assert repr(Color('red')) == "Color('red', rgb=(255, 0, 0))"
