@@ -100,6 +100,20 @@ class TestMimeTypeValidation:
         assert response.content_type == 'application/vnd.api+json'
         assert response.content_type.category == 'application'
 
+    @pytest.mark.parametrize(
+        'mime_type',
+        [
+            'application/dc+sd-jwt',
+            'application/protobuf',
+            'application/vnd.hdfgroup.hdf5',
+            'application/vnd.jupyter',
+            'audio/AMR-WB',
+            'audio/amr-wb+',
+        ],
+    )
+    def test_iana_registered_mime_types(self, ResponseModel, mime_type: str):
+        assert ResponseModel(content_type=mime_type).content_type == mime_type
+
 
 class TestMimeTypeProperties:
     """Test MimeType properties."""
