@@ -32,6 +32,12 @@ def test_json_schema_rejects_invalid_json_string() -> None:
         JsonSchemaModel(json_schema='{"type": "object"')
 
 
+@pytest.mark.parametrize('token', ['NaN', 'Infinity', '-Infinity'])
+def test_json_schema_rejects_non_standard_json_constants(token: str) -> None:
+    with pytest.raises(ValidationError, match='json_schema_invalid_json'):
+        JsonSchemaModel(json_schema=f'{{"default": {token}}}')
+
+
 def test_json_schema_rejects_non_object_json() -> None:
     with pytest.raises(ValidationError, match='json_schema_type'):
         JsonSchemaModel(json_schema='["type", "object"]')
