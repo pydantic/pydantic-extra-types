@@ -271,4 +271,7 @@ class PhoneNumberValidator:
         return json_schema
 
     def __hash__(self) -> int:
-        return super().__hash__()
+        # Hash fields instead of object identity so equal validators hash identically,
+        # while converting sequence inputs (commonly lists) to tuples.
+        supported_regions = None if self.supported_regions is None else tuple(self.supported_regions)
+        return hash((self.default_region, self.number_format, supported_regions))

@@ -131,3 +131,26 @@ def test_national_format_without_default_region() -> None:
     result = adapter.validate_python('+44 20 7946 0958')
     assert result == '+44 20 7946 0958'
     assert adapter.validate_python(result) == result
+
+
+@pytest.mark.parametrize(
+    'kwargs',
+    [
+        {},
+        {'default_region': 'US', 'number_format': 'E164'},
+        {'default_region': 'US', 'supported_regions': ['US', 'CA']},
+        {'default_region': 'GB', 'supported_regions': ('GB',), 'number_format': 'NATIONAL'},
+    ],
+)
+def test_validator_hash_matches_equality(kwargs: dict[str, Any]) -> None:
+    first = PhoneNumberValidator(**kwargs)
+    second = PhoneNumberValidator(**kwargs)
+    assert first == second
+    assert hash(first) == hash(second)
+    assert {first: 'ok'}[second] == 'ok'
+    assert len({first, second}) == 1
+
+
+def test_validator_hash_distinguishes_different_configs() -> None:
+    assert hash(PhoneNumberValidator(number_format='E164')) != hash(PhoneNumberValidator(number_format='RFC3966'))
+    assert hash(PhoneNumberValidator(supported_regions=[])) != hash(PhoneNumberValidator(supported_regions=None))
