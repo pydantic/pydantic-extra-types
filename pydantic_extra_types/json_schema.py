@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
-from typing import Any
+from typing import Any, NoReturn
 
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import PydanticCustomError, core_schema
@@ -19,6 +19,11 @@ except ModuleNotFoundError as e:  # pragma: no cover
     raise RuntimeError(
         'The `json_schema` module requires "jsonschema" to be installed. You can install it with "pip install jsonschema".'
     ) from e
+
+
+def _reject_json_constant(_value: str) -> NoReturn:
+    # Python's json.loads accepts NaN/Infinity/-Infinity by default, which are not valid RFC 8259 JSON.
+    raise PydanticCustomError('json_schema_invalid_json', 'Input string must be valid JSON')
 
 
 class JsonSchema(dict[str, Any]):
@@ -44,7 +49,7 @@ class JsonSchema(dict[str, Any]):
     def _validate(cls, __input_value: str | dict[str, Any], /, _: core_schema.ValidationInfo) -> JsonSchema:
         if isinstance(__input_value, str):
             try:
-                schema = json.loads(__input_value)
+                schema = json.loads(__input_value, parse_constant=_reject_json_constant)
             except json.JSONDecodeError as exc:
                 raise PydanticCustomError('json_schema_invalid_json', 'Input string must be valid JSON') from exc
         else:
