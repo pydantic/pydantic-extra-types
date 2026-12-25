@@ -8,7 +8,7 @@ from typing import Any
 import pydantic_core.core_schema
 from pydantic import GetJsonSchemaHandler
 from pydantic.json_schema import JsonSchemaValue
-from pydantic_core import CoreSchema, core_schema
+from pydantic_core import CoreSchema, PydanticCustomError, core_schema
 
 EPOCH = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
 
@@ -29,14 +29,24 @@ class _Base(datetime.datetime):
     def __get_pydantic_core_schema__(
         cls, source: type[Any], handler: Callable[[Any], CoreSchema]
     ) -> core_schema.CoreSchema:
-        return core_schema.with_info_after_validator_function(
+        return core_schema.with_info_wrap_validator_function(
             cls._validate,
             cls.SCHEMA,
             serialization=core_schema.wrap_serializer_function_ser_schema(cls._f, return_schema=cls.SCHEMA),
         )
 
     @classmethod
-    def _validate(cls, __input_value: Any, /, _: Any) -> datetime.datetime:
+    def _validate(
+        cls, __input_value: Any, /, handler: core_schema.ValidatorFunctionWrapHandler, _: Any
+    ) -> datetime.datetime:
+        # bool is a subclass of int, so True/False would otherwise be coerced to 1/0
+        # before an after validator gets to see them.
+        if isinstance(__input_value, bool):
+            raise PydanticCustomError('bool_type', 'Input should be a valid {expected}', {'expected': cls.TYPE})
+        return cls._convert(handler(__input_value))
+
+    @classmethod
+    def _convert(cls, __input_value: Any, /) -> datetime.datetime:
         try:
             # math.isfinite() itself raises OverflowError for an int too large to
             # convert to a float, so it has to run inside the try block too.
