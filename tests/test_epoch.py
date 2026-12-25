@@ -71,3 +71,17 @@ def test_non_finite_raises_validation_error(value):
     ta = TypeAdapter(epoch.Number)
     with pytest.raises(ValidationError, match='timestamp must be a finite number'):
         ta.validate_python(value)
+
+
+@pytest.mark.parametrize('cls_', [epoch.Integer, epoch.Number], ids=['integer', 'number'])
+@pytest.mark.parametrize('value', [True, False], ids=['true', 'false'])
+def test_bool_raises_validation_error(cls_, value):
+    # bool is a subclass of int, so True and False used to be taken as the
+    # timestamps 1 and 0 instead of being rejected.
+    from pydantic import TypeAdapter, ValidationError
+
+    ta = TypeAdapter(cls_)
+    with pytest.raises(ValidationError):
+        ta.validate_python(value)
+    with pytest.raises(ValidationError):
+        ta.validate_json('true' if value else 'false')
