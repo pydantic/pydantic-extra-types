@@ -190,7 +190,7 @@ class PandasDataFrameValidator:
         return json_schema
 
     def __hash__(self) -> int:
-        return super().__hash__()
+        return hash(None if self.required_columns is None else tuple(self.required_columns))
 
 
 class PandasSeries:
