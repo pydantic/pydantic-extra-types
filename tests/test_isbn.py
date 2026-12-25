@@ -179,3 +179,20 @@ def test_isbn13_rejects_non_ascii_digits(isbn_value: str) -> None:
 def test_isbn10_rejects_non_ascii_digits(isbn_value: str) -> None:
     with pytest.raises(ValidationError, match='isbn10_invalid_characters'):
         Book(isbn=isbn_value)
+
+
+@pytest.mark.parametrize(
+    'isbn_value, expected',
+    [
+        ('0306406152\n', '9780306406157'),
+        ('\n0306406152', '9780306406157'),
+        ('0306406152\t', '9780306406157'),
+        ('0306406152\r\n', '9780306406157'),
+        ('978-0-306-40615-7\n', '9780306406157'),
+        (' 0-306-40615-2 ', '9780306406157'),
+    ],
+)
+def test_isbn_ignores_surrounding_whitespace(isbn_value: str, expected: str) -> None:
+    # Spaces between the parts were already removed, but a newline or tab around
+    # the value was kept and made a valid ISBN fail the length check.
+    assert Book(isbn=isbn_value).isbn == expected

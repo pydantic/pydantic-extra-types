@@ -97,7 +97,8 @@ class ISBN(str):
             raise PydanticCustomError('isbn_type', 'Value must be a string')
 
         # ISBNs are usually printed with hyphens or spaces between their parts (ISO 2108)
-        value = __input_value.replace('-', '').replace(' ', '')
+        # Surrounding whitespace, such as a trailing newline, is not part of the ISBN.
+        value = __input_value.strip().replace('-', '').replace(' ', '')
 
         cls.validate_isbn_format(value)
 
