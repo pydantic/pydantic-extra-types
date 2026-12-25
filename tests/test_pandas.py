@@ -155,6 +155,18 @@ def test_annotated_validator_json_schema() -> None:
     assert adapter.json_schema()['title'] == 'DataFrame'
 
 
+@pytest.mark.parametrize(
+    'required_columns',
+    [None, [], ['name', 'email']],
+)
+def test_validator_hash_matches_equality(required_columns: list[str] | None) -> None:
+    first = PandasDataFrameValidator(required_columns=None if required_columns is None else list(required_columns))
+    second = PandasDataFrameValidator(required_columns=None if required_columns is None else list(required_columns))
+    assert first == second
+    assert hash(first) == hash(second)
+    assert len({first, second}) == 1
+
+
 def test_missing_pandas_dependency_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     original_import = builtins.__import__
 
