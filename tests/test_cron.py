@@ -94,6 +94,16 @@ def test_cron_str_rejects_non_crontab_characters(expression: str) -> None:
     assert 'may only contain ASCII letters, digits' in str(exc.value)
 
 
-@pytest.mark.parametrize('expression', ['*/5 0 * * 1-5', '0 0 1 JAN,feb *', '0 12 * * mon-fri', '30/5 * * * *'])
+@pytest.mark.parametrize('expression', ['0 0 * JANFEB *', '0 0 * JAN0 *', '0 0 * * SUNMON', '0 0 * * */MON'])
+def test_cron_str_rejects_misplaced_names(expression: str) -> None:
+    with pytest.raises(ValidationError) as exc:
+        CronModel(cron=expression)
+    assert exc.value.errors()[0]['type'] == 'cron_str_invalid'
+
+
+@pytest.mark.parametrize(
+    'expression',
+    ['*/5 0 * * 1-5', '0 0 1 JAN,feb *', '0 12 * * mon-fri', '30/5 * * * *', '0 0 * Jan-Mar/2 MON,WED'],
+)
 def test_cron_str_accepts_names_and_steps(expression: str) -> None:
     assert str(CronModel(cron=expression).cron) == expression
