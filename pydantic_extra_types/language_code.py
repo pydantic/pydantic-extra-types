@@ -40,20 +40,26 @@ def _languages() -> list[LanguageInfo]:
     Returns:
         A list of LanguageInfo objects containing the language information.
     """
-    return [
-        LanguageInfo(
-            alpha2=getattr(language, 'alpha_2', None),
-            alpha3=language.alpha_3,
-            name=language.name,
-        )
-        for language in pycountry.languages
-    ]
+    with_alpha2 = {language.alpha3: language for language in _index_by_alpha2().values()}
+    languages = []
+    for language in pycountry.languages:
+        alpha3 = language.alpha_3
+        info = with_alpha2.get(alpha3)
+        if info is None:
+            info = LanguageInfo(alpha2=None, alpha3=alpha3, name=language.name)
+        languages.append(info)
+    return languages
 
 
 @lru_cache
 def _index_by_alpha2() -> dict[str, LanguageInfo]:
     """Return a dictionary with the language code in the [ISO 639-1 alpha-2](https://en.wikipedia.org/wiki/ISO_639-1) format as the key and the LanguageInfo object as the value."""
-    return {language.alpha2: language for language in _languages() if language.alpha2 is not None}
+    # Most ISO 639-3 languages have no two-letter code.
+    return {
+        alpha2: LanguageInfo(alpha2=alpha2, alpha3=language.alpha_3, name=language.name)
+        for language in pycountry.languages
+        if (alpha2 := getattr(language, 'alpha_2', None)) is not None
+    }
 
 
 @lru_cache
