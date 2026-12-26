@@ -51,6 +51,8 @@ class CronStr(str):
     _component_re: ClassVar[re.Pattern[str]] = re.compile(r'[0-9A-Za-z*,/-]+')
     """Characters allowed in a crontab(5) field: ASCII digits and names, `*`, `,`, `/` and `-`."""
 
+    _misplaced_name_re: ClassVar[re.Pattern[str]] = re.compile(r'[A-Za-z]{4}|[0-9/][A-Za-z]|[A-Za-z][0-9]')
+
     minute: str
     hour: str
     day_of_the_month: str
@@ -98,6 +100,13 @@ class CronStr(str):
             raise PydanticCustomError(
                 'cron_str_invalid',
                 'Cron expression components may only contain ASCII letters, digits and the characters * , / -',
+            )
+
+        # cron-converter replaces names with numbers before parsing, so e.g. JANFEB
+        # becomes 12 (December) and */MON becomes */1 (every day).
+        if any(cls._misplaced_name_re.search(part) for part in parts):
+            raise PydanticCustomError(
+                'cron_str_invalid', 'Month and weekday names must be separate values or range endpoints'
             )
 
         try:
