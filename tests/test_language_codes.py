@@ -42,6 +42,14 @@ class ISO5CheckingModel(BaseModel):
     lang: language_code.ISO639_5
 
 
+def test_alpha2_does_not_load_all_languages(MovieAlpha2):
+    language_code._languages.cache_clear()
+    _index_by_alpha2.cache_clear()
+    value = MovieAlpha2(audio_lang=' EN ').audio_lang
+    assert (value, value.alpha3, value.name) == ('en', 'eng', 'English')
+    assert language_code._languages.cache_info().currsize == 0
+
+
 @pytest.mark.parametrize('alpha2, language_data', list(_index_by_alpha2().items()))
 def test_valid_alpha2(alpha2: str, language_data: LanguageInfo, MovieAlpha2):
     the_godfather = MovieAlpha2(audio_lang=alpha2)
