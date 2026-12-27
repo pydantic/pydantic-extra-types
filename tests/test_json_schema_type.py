@@ -27,6 +27,30 @@ def test_json_schema_accepts_json_string() -> None:
     assert model.json_schema == input_schema
 
 
+@pytest.mark.parametrize(
+    'input_schema',
+    [
+        {'properties': {1: {'type': 'integer'}, '1': {'type': 'string'}}},
+        {'allOf': [{'properties': {b'name': {'type': 'string'}}}]},
+        {'examples': [{'value': object()}]},
+    ],
+)
+def test_json_schema_rejects_nested_non_json_data(input_schema: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        JsonSchemaModel(json_schema=input_schema)
+
+
+def test_json_schema_nested_data_round_trips_without_aliasing() -> None:
+    examples = [{'1': [True, None, 1, 1.5, 'text']}]
+    model = JsonSchemaModel(json_schema={'examples': examples})
+    dumped = model.model_dump_json()
+
+    examples[0]['1'].clear()
+
+    assert model.json_schema == {'examples': [{'1': [True, None, 1, 1.5, 'text']}]}
+    assert JsonSchemaModel.model_validate_json(dumped) == model
+
+
 def test_json_schema_rejects_invalid_json_string() -> None:
     with pytest.raises(ValidationError, match='json_schema_invalid_json'):
         JsonSchemaModel(json_schema='{"type": "object"')
