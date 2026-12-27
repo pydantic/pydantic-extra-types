@@ -5,10 +5,9 @@
 from __future__ import annotations
 
 import json
-from copy import deepcopy
 from typing import Any
 
-from pydantic import GetCoreSchemaHandler
+from pydantic import GetCoreSchemaHandler, JsonValue, TypeAdapter
 from pydantic_core import PydanticCustomError, core_schema
 
 try:
@@ -19,6 +18,9 @@ except ModuleNotFoundError as e:  # pragma: no cover
     raise RuntimeError(
         'The `json_schema` module requires "jsonschema" to be installed. You can install it with "pip install jsonschema".'
     ) from e
+
+
+_schema_object = TypeAdapter(dict[str, JsonValue])
 
 
 class JsonSchema(dict[str, Any]):
@@ -48,7 +50,9 @@ class JsonSchema(dict[str, Any]):
             except json.JSONDecodeError as exc:
                 raise PydanticCustomError('json_schema_invalid_json', 'Input string must be valid JSON') from exc
         else:
-            schema = __input_value
+            # check_schema assumes JSON data. Validate and copy nested containers
+            # before non-string keys (e.g. 1 and '1') can collide on serialization.
+            schema = _schema_object.validate_python(__input_value, strict=True)
 
         if not isinstance(schema, dict):
             raise PydanticCustomError('json_schema_type', 'JSON Schema must be a JSON object')
@@ -64,7 +68,7 @@ class JsonSchema(dict[str, Any]):
                 {'reason': exc.message},
             ) from exc
 
-        return cls(deepcopy(schema))
+        return cls(schema)
 
     @classmethod
     def __get_pydantic_core_schema__(
