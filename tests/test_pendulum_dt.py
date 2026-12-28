@@ -331,6 +331,23 @@ def test_pendulum_interval_existing_instance():
     assert model.interval.end == end
 
 
+@pytest.mark.parametrize('absolute', [False, True])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_pendulum_interval_preserves_direction(absolute, reverse):
+    start = pendulum.datetime(2024, 1, 1)
+    end = start.add(days=1)
+    if reverse:
+        start, end = end, start
+    interval = pendulum.interval(start, end, absolute=absolute)
+
+    validated = IntervalModel(interval=interval).interval
+
+    assert validated.invert == interval.invert
+    assert validated.start == interval.start
+    assert validated.end == interval.end
+    assert validated.total_seconds() == interval.total_seconds()
+
+
 def test_pendulum_interval_from_serialized():
     """Verifies that interval strings are parsed into pendulum interval objects."""
     interval_str = '2024-01-01T00:00:00Z/2024-01-02T00:00:00Z'

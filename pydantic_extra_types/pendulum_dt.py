@@ -433,7 +433,12 @@ class Interval(_Interval[Any]):
 
     @classmethod
     def _instance(cls, value: _Interval[Any]) -> Interval:
-        return Interval(value.start, value.end, absolute=getattr(value, '_absolute', False))
+        absolute = getattr(value, '_absolute', False)
+        start, end = value.start, value.end
+        # Pendulum orders absolute intervals chronologically but derives invert from the original order.
+        if absolute and value.invert:
+            start, end = end, start
+        return Interval(start, end, absolute=absolute)
 
     @classmethod
     def _validate(cls, value: Any, handler: core_schema.ValidatorFunctionWrapHandler) -> Interval:
