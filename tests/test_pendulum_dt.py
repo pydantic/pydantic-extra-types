@@ -125,6 +125,7 @@ def test_pendulum_date_existing_instance(instance):
             milliseconds=123,
             microseconds=1324,
         ),
+        pendulum.datetime(2023, 3, 1) - pendulum.datetime(2023, 2, 1),
     ],
 )
 def test_duration_timedelta__existing_instance(instance):
