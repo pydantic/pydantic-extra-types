@@ -331,6 +331,10 @@ class Duration(_Duration):
             The validated value or raises a PydanticCustomError.
         """
 
+        # an Interval's years and months are calendar units, Duration counts them as 365 and 30 days
+        if isinstance(value, _Interval):
+            return Duration(seconds=value.total_seconds())
+
         if isinstance(value, _Duration):
             return Duration(
                 years=value.years,
