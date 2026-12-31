@@ -322,7 +322,14 @@ def parse_str(value: str) -> RGBA:
         alpha = int(a, 16) / 255 if a else None
         return ints_to_rgba(r, g, b, alpha)
 
-    m = re.fullmatch(r_rgb, value_lower) or re.fullmatch(r_rgb_v4_style, value_lower)
+    m = re.fullmatch(r_rgb, value_lower)
+    # Only the comma syntax requires uniform channel units. Alpha is independent.
+    if m and len({channel.endswith('%') for channel in m.group(1, 2, 3)}) > 1:
+        raise PydanticCustomError(
+            'color_error',
+            'value is not a valid color: comma-separated RGB channels must be all numbers or all percentages',
+        )
+    m = m or re.fullmatch(r_rgb_v4_style, value_lower)
     if m:
         return ints_to_rgba(*m.groups())  # type: ignore
 
