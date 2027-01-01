@@ -72,7 +72,7 @@ class CountryAlpha2(str):
         made_in: CountryAlpha2
 
 
-    product = Product(made_in='ES')
+    product = Product.model_validate({'made_in': 'ES'})
     print(product)
     # > made_in='ES'
     ```
@@ -131,7 +131,7 @@ class CountryAlpha3(str):
         made_in: CountryAlpha3
 
 
-    product = Product(made_in='USA')
+    product = Product.model_validate({'made_in': 'USA'})
     print(product)
     # > made_in='USA'
     ```
@@ -191,7 +191,7 @@ class CountryNumericCode(str):
         made_in: CountryNumericCode
 
 
-    product = Product(made_in='840')
+    product = Product.model_validate({'made_in': '840'})
     print(product)
     # > made_in='840'
     ```
@@ -250,7 +250,7 @@ class CountryShortName(str):
         made_in: CountryShortName
 
 
-    product = Product(made_in='United States')
+    product = Product.model_validate({'made_in': 'United States'})
     print(product)
     # > made_in='United States'
     ```
